@@ -130,7 +130,8 @@ export function useHq(settings: Settings) {
       const files = await gh!.prFiles(it.repo, it.number);
       const dirs = new Map<string, DesignDirection>();
       for (const f of files) {
-        const m = f.match(/^(design\/[^/]+)\/(preview\.html|tokens\.css|README\.md)$/);
+        // Valfritt djup: design/<datum>-<namn>/preview.html eller design/<datum>/<namn>/preview.html
+        const m = f.match(/^(design\/.+)\/(preview\.html|tokens\.css|README\.md)$/);
         if (!m) continue;
         const d = dirs.get(m[1]) ?? { path: m[1], name: prettyName(m[1]), hasPreview: false };
         if (m[2] === "preview.html") d.hasPreview = true;
@@ -188,7 +189,7 @@ export type DesignDirection = { path: string; name: string; hasPreview: boolean 
 
 function prettyName(path: string) {
   // design/2026-12-19-pro-workshop → Pro Workshop
-  const slug = path.split("/")[1].replace(/^\d{4}-\d{2}-\d{2}-?/, "");
+  const slug = (path.split("/").pop() ?? path).replace(/^\d{4}-\d{2}-\d{2}-?/, "");
   return slug
     .split("-")
     .filter(Boolean)
