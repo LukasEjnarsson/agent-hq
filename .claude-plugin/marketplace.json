@@ -1,0 +1,24 @@
+{
+  "name": "lukas-hq",
+  "description": "Agent HQ – Lukas skills och agenter för kod, design, marknad och strategi",
+  "owner": {
+    "name": "Lukas"
+  },
+  "plugins": [
+    {
+      "name": "dev-crew",
+      "source": "./plugins/dev-crew",
+      "description": "Kodstil, kodgranskning, kodanalys, bugg-jakt, tester, säkerhet och implementation"
+    },
+    {
+      "name": "product-crew",
+      "source": "./plugins/product-crew",
+      "description": "Design, feature-idéer, UX/SEO/prestanda, marknadsanalys, konkurrentanalys och strategi"
+    },
+    {
+      "name": "hq",
+      "source": "./plugins/hq",
+      "description": "Styrning: projektprofil, förslagsprotokoll, morgonbrief och installation av schemalagda agenter"
+    }
+  ]
+}

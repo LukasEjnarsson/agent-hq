@@ -1,0 +1,40 @@
+# Agent HQ – kodagenter varje natt.
+# Cron är i UTC. 01:00 UTC = 02:00 svensk vintertid / 03:00 sommartid.
+name: Agent HQ – nightly
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  bug-hunter:
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: bug-hunter
+      command: /dev-crew:hunt-bugs --auto --fix
+
+  security-auditor:
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: security-auditor
+      command: /dev-crew:security-audit --auto all
+
+  # Sprids ut så att de inte kör samtidigt som de ovan.
+  test-writer:
+    needs: [bug-hunter]
+    if: always()
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: test-writer
+      command: /dev-crew:write-tests --auto

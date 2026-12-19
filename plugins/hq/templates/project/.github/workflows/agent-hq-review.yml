@@ -1,0 +1,56 @@
+# Agent HQ – kodgranskning på PR:er, och @claude-kommentarer för ändringar.
+# Konsolens "Begär ändringar" skriver en kommentar som börjar med @claude.
+name: Agent HQ – review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, synchronize]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  review:
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: code-reviewer
+      command: /dev-crew:review-code --auto pr=${{ github.event.pull_request.number }}
+      max_turns: 30
+      timeout: 25
+
+  # Svarar på "@claude ..." i PR- och issue-kommentarer (t.ex. ändringsbegäran från konsolen).
+  respond:
+    if: >-
+      (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment') &&
+      contains(github.event.comment.body, '@claude') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          plugin_marketplaces: ${{ vars.AGENT_HQ_MARKETPLACE }}
+          plugins: |
+            dev-crew@lukas-hq
+            hq@lukas-hq
+          claude_args: |
+            --model sonnet
+            --max-turns 60

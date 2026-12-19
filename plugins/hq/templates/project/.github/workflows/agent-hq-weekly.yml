@@ -1,0 +1,72 @@
+# Agent HQ – produkt- och strategiagenter en gång i veckan.
+# Söndag natt 02:00 UTC, så att förslagen väntar i konsolen på måndagsmorgonen.
+name: Agent HQ – weekly
+
+on:
+  schedule:
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  # Steg 1: analyser (oberoende av varandra)
+  market-analyst:
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: market-analyst
+      command: /product-crew:market-analysis --auto
+      max_turns: 50
+
+  competitor-analyst:
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: competitor-analyst
+      command: /product-crew:competitor-analysis --auto
+      max_turns: 60
+      timeout: 60
+      use_browser: true
+
+  ux-auditor:
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: ux-auditor
+      command: /product-crew:ux-audit --auto
+      use_browser: true
+
+  code-analyst:
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: code-analyst
+      command: /dev-crew:analyze-code --auto
+
+  # Steg 2: strategi bygger på analyserna
+  strategist:
+    needs: [market-analyst, competitor-analyst, ux-auditor, code-analyst]
+    if: always()
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: strategist
+      command: /product-crew:strategy --auto
+      model: opus
+      max_turns: 40
+
+  # Steg 3: konkreta feature-idéer utifrån strategin
+  feature-ideator:
+    needs: [strategist]
+    if: always()
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: feature-ideator
+      command: /product-crew:ideate-features --auto

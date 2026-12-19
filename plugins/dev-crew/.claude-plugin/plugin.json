@@ -1,0 +1,8 @@
+{
+  "name": "dev-crew",
+  "version": "0.1.0",
+  "description": "Kodstil, kodgranskning, kodanalys, bugg-jakt, tester, säkerhet och implementation av godkända features",
+  "author": {
+    "name": "Lukas"
+  }
+}

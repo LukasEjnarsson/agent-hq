@@ -1,0 +1,54 @@
+# Agent HQ – reagerar på dina beslut i konsolen.
+#  - Etikett "approved" på en feature-issue  → skapas som issue i Linear
+#  - Etikett "build"                          → implementer-agenten bygger och öppnar en PR
+name: Agent HQ – approvals
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  linear-sync:
+    if: >-
+      github.event.label.name == 'approved' &&
+      !contains(github.event.issue.labels.*.name, 'in-linear') &&
+      (contains(github.event.issue.labels.*.name, 'type:feature') ||
+       contains(github.event.issue.labels.*.name, 'type:bug') ||
+       contains(github.event.issue.labels.*.name, 'type:security') ||
+       contains(github.event.issue.labels.*.name, 'type:strategy'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/agent-hq
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Skapa issue i Linear
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          LINEAR_TEAM_ID: ${{ vars.LINEAR_TEAM_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node .github/agent-hq/linear-sync.mjs
+
+  build:
+    if: github.event.label.name == 'build'
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: implementer
+      command: /dev-crew:implement-feature --auto issue=${{ github.event.issue.number }}
+      max_turns: 80
+      timeout: 60

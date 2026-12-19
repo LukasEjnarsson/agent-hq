@@ -1,0 +1,60 @@
+# Agent HQ – projektprofil. Alla agenter läser den här filen.
+# Exemplet är ifyllt för gaming-butiken. Ändra fritt, eller kör /hq:project-profile.
+version: 1
+
+project:
+  name: "Gaming Store"              # TODO: riktigt namn
+  slug: gaming-store
+  pitch: "Webbutik för gamingdatorer och komponenter"   # TODO: skärp till
+  stage: pre-launch
+  audience: "Gamers i Sverige som vill köpa färdigbyggd gamingdator eller bygga själva"
+  market:
+    region: Sverige
+    language: sv
+    currency: SEK
+  goals:
+    - "Lansera en stabil första version"
+    - "Snabb och tydlig checkout som konverterar på mobil"
+    - "Synas på Google för köpintentionssökningar"
+  brand:
+    tone: "Kunnig, rak och entusiastisk, utan att vara stökig"
+    keywords: [prestanda, förtroende, gaming]
+  urls:
+    production: ""                  # TODO
+    staging: ""                     # TODO, t.ex. Cloudflare Pages preview-URL
+
+stack:
+  frontend: "React + TypeScript + Vite + Tailwind CSS"
+  backend: "ASP.NET Core Web API"
+  hosting: "Cloudflare Pages (frontend), Azure App Service (backend)"
+
+commands:                           # TODO: justera efter repots struktur
+  install: "npm ci --prefix client && dotnet restore"
+  build: "npm run build --prefix client && dotnet build --no-restore"
+  test: "npm test --prefix client -- --run && dotnet test --no-build"
+  lint: "npm run lint --prefix client"
+
+competitors:                        # Exempel: byt ut mot dem du faktiskt tävlar med
+  - name: Inet
+    url: https://www.inet.se
+    notes: "Stark på färdigbyggda gamingdatorer och community"
+  - name: Webhallen
+    url: https://www.webhallen.com
+    notes: "Bred gaming-butik med fysiska butiker"
+  - name: Komplett
+    url: https://www.komplett.se
+    notes: "Stor nordisk e-handlare, PC-konfigurator"
+
+agents:
+  max_proposals_per_run: 3
+  enabled: [chief-of-staff, bug-hunter, security-auditor, test-writer, code-analyst, code-reviewer,
+            implementer, ux-auditor, market-analyst, competitor-analyst, strategist, feature-ideator, designer]
+  focus: [checkout, produktsida, prestanda]
+
+rules:
+  never_touch: [".env*", "**/appsettings.Production.json", "infra/**"]
+  require_tests_for_code_changes: true
+  max_files_changed_per_pr: 15
+
+style:
+  notes: []

@@ -1,0 +1,107 @@
+# Agent HQ – återanvändbar körning av EN agent.
+# Anropas av de schemalagda workflowsen. Ändra modell, verktyg och gränser här.
+name: Agent HQ – run
+
+on:
+  workflow_call:
+    inputs:
+      agent:
+        description: "Agentens namn, t.ex. bug-hunter"
+        required: true
+        type: string
+      command:
+        description: "Skill-kommando som ska köras, t.ex. /dev-crew:hunt-bugs --auto --fix"
+        required: true
+        type: string
+      model:
+        type: string
+        default: sonnet
+      max_turns:
+        type: number
+        default: 40
+      timeout:
+        type: number
+        default: 45
+      use_browser:
+        description: "Starta Playwright MCP (för UX- och konkurrentanalys)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  run:
+    name: ${{ inputs.agent }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout }}
+    concurrency:
+      group: agent-hq-${{ inputs.agent }}
+      cancel-in-progress: false
+    env:
+      AGENT_NAME: ${{ inputs.agent }}
+      AGENT_HQ_STATUS: .github/agent-hq/status.sh
+      # En PAT gör att agenternas PR:er triggar andra workflows (t.ex. kodgranskning).
+      GH_TOKEN: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
+
+      - name: Git-identitet
+        run: |
+          git config user.name "agent-hq[bot]"
+          git config user.email "agent-hq@users.noreply.github.com"
+
+      - name: Status – start
+        run: bash .github/agent-hq/status.sh "Startar ${{ inputs.agent }}" running
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installera webbläsare för Playwright
+        if: inputs.use_browser
+        run: npx -y playwright install --with-deps chromium
+
+      - name: Setup .NET (om projektet har C#)
+        if: hashFiles('**/*.csproj') != ''
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Kör agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          # Använd EN av dessa: prenumerationstoken (claude setup-token) eller API-nyckel.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
+          plugin_marketplaces: ${{ vars.AGENT_HQ_MARKETPLACE }}
+          plugins: |
+            dev-crew@lukas-hq
+            product-crew@lukas-hq
+            hq@lukas-hq
+          prompt: |
+            Du är agenten "${{ inputs.agent }}" i Agent HQ och kör schemalagt utan att någon människa är närvarande.
+            Repo: ${{ github.repository }} · Körning: ${{ github.run_id }}
+
+            Läs först skillen hq:proposal-protocol och .claude/agent-hq.yaml. Kör sedan:
+
+            ${{ inputs.command }}
+
+            Ställ inga frågor: fatta rimliga beslut och skriv ner dem i leveransen.
+          claude_args: |
+            --model ${{ inputs.model }}
+            --max-turns ${{ inputs.max_turns }}
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Skill,Task,TodoWrite,Bash(gh:*),Bash(git:*),Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(dotnet:*),Bash(jq:*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(wc:*),Bash(sort:*),Bash(head:*),Bash(tail:*),Bash(xargs:*),Bash(bash .github/agent-hq/status.sh:*),mcp__playwright"
+            ${{ inputs.use_browser && '--mcp-config .github/agent-hq/mcp.json' || '' }}
+
+      - name: Status – klar
+        if: always()
+        run: bash .github/agent-hq/status.sh "Körningen avslutad (${{ job.status }})" ${{ job.status }}

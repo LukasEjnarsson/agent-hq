@@ -1,0 +1,8 @@
+{
+  "name": "hq",
+  "version": "0.1.0",
+  "description": "Agent HQ-styrning: projektprofil, förslagsprotokoll, morgonbrief och installation av schemalagda agenter i ett projekt",
+  "author": {
+    "name": "Lukas"
+  }
+}

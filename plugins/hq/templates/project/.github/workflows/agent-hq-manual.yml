@@ -1,0 +1,82 @@
+# Agent HQ – kör valfri agent nu. Används av konsolens "Kör nu"-knapp.
+name: Agent HQ – kör agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: "Agent"
+        required: true
+        type: choice
+        options:
+          - chief-of-staff
+          - bug-hunter
+          - security-auditor
+          - test-writer
+          - code-analyst
+          - ux-auditor
+          - market-analyst
+          - competitor-analyst
+          - strategist
+          - feature-ideator
+          - designer
+      focus:
+        description: "Valfritt: fokus/instruktion (t.ex. 'checkout' eller 'mörkt tema för gamers')"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      command: ${{ steps.map.outputs.command }}
+      model: ${{ steps.map.outputs.model }}
+      browser: ${{ steps.map.outputs.browser }}
+    steps:
+      - id: map
+        env:
+          AGENT: ${{ inputs.agent }}
+          FOCUS: ${{ inputs.focus }}
+        run: |
+          model=sonnet; browser=false
+          case "$AGENT" in
+            chief-of-staff)     cmd="/hq:morning-brief --auto" ;;
+            bug-hunter)         cmd="/dev-crew:hunt-bugs --auto --fix" ;;
+            security-auditor)   cmd="/dev-crew:security-audit --auto all" ;;
+            test-writer)        cmd="/dev-crew:write-tests --auto" ;;
+            code-analyst)       cmd="/dev-crew:analyze-code --auto" ;;
+            ux-auditor)         cmd="/product-crew:ux-audit --auto"; browser=true ;;
+            market-analyst)     cmd="/product-crew:market-analysis --auto" ;;
+            competitor-analyst) cmd="/product-crew:competitor-analysis --auto"; browser=true ;;
+            strategist)         cmd="/product-crew:strategy --auto"; model=opus ;;
+            feature-ideator)    cmd="/product-crew:ideate-features --auto" ;;
+            designer)           cmd="/product-crew:design-system --auto"; browser=true ;;
+            *) echo "Okänd agent: $AGENT"; exit 1 ;;
+          esac
+          # Ta bort radbrytningar ur fokus-texten
+          focus=$(printf '%s' "$FOCUS" | tr '\n\r' '  ')
+          [ -n "$focus" ] && cmd="$cmd $focus"
+          {
+            echo "command=$cmd"
+            echo "model=$model"
+            echo "browser=$browser"
+          } >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: [resolve]
+    uses: ./.github/workflows/agent-hq-run.yml
+    secrets: inherit
+    with:
+      agent: ${{ inputs.agent }}
+      command: ${{ needs.resolve.outputs.command }}
+      model: ${{ needs.resolve.outputs.model }}
+      use_browser: ${{ needs.resolve.outputs.browser == 'true' }}
+      max_turns: 50
