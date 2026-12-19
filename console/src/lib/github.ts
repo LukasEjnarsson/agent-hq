@@ -70,6 +70,26 @@ export class GitHub {
     };
   }
 
+  async prFiles(repo: string, number: number): Promise<string[]> {
+    const files = await this.req<{ filename: string; status: string }[]>(`/repos/${repo}/pulls/${number}/files?per_page=100`);
+    return files.filter((f) => f.status !== "removed").map((f) => f.filename);
+  }
+
+  async rawFile(repo: string, path: string, ref: string): Promise<string> {
+    const res = await fetch(`${API}/repos/${repo}/contents/${encodeURI(path)}?ref=${encodeURIComponent(ref)}`, {
+      headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${this.token}` },
+    });
+    if (!res.ok) throw new Error(`${res.status} ${path}`);
+    return res.text();
+  }
+
+  createIssue(repo: string, title: string, body: string, labels: string[]) {
+    return this.req<{ number: number; html_url: string }>(`/repos/${repo}/issues`, {
+      method: "POST",
+      body: JSON.stringify({ title, body, labels }),
+    });
+  }
+
   async defaultBranch(repo: string): Promise<string> {
     const r = await this.req<{ default_branch: string }>(`/repos/${repo}`);
     return r.default_branch;
@@ -179,7 +199,11 @@ function parseActivity(repo: string, c: GhComment): Activity | null {
     .filter((l) => l.startsWith("- "))
     .map((l) => {
       const mm = l.match(/^- (\d\d:\d\d) (.*)$/);
-      return mm ? { time: mm[1], text: mm[2] } : { time: "", text: l.slice(2) };
+      if (!mm) return { time: "", text: l.slice(2) };
+      // Statusraderna skrivs i UTC – visa lokal tid.
+      const d = new Date(`${c.updated_at.slice(0, 10)}T${mm[1]}:00Z`);
+      const time = isNaN(d.getTime()) ? mm[1] : d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+      return { time, text: mm[2] };
     });
   const known: ActivityState[] = ["running", "success", "failure", "cancelled"];
   const state = (known.includes(m[3] as ActivityState) ? m[3] : "unknown") as ActivityState;

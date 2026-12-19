@@ -38,4 +38,7 @@ Läs [references/principles.md](references/principles.md) innan du designar.
 ## Leverans
 
 - **Interaktivt**: beskriv riktningarna och skapa filerna. Fråga vilken Lukas gillar och iterera.
-- **`--auto`** enligt `hq:proposal-protocol`, agent `designer`: en PR (`type:design`) med alla riktningar. I PR-texten finns en jämförelsetabell, din rekommendation och länkar till `preview.html` för varje riktning. Ändra **inte** appens riktiga tema i samma PR. Det gör implementer efter godkännande.
+- **`--auto`** enligt `hq:proposal-protocol`, agent `designer`: **en** PR med etiketterna `agent-proposal`, `type:design` och `agent:designer`, som innehåller alla riktningar. Konsolen hittar riktningarna via sökvägen `design/<ÅÅÅÅ-MM-DD>-<slug>/preview.html`, så håll exakt den strukturen. Lista dem också i metadata:
+  `"directions":[{"name":"Pro Workshop","path":"design/2026-12-19-pro-workshop"},...],"recommended":"Pro Workshop"`
+  I PR-texten finns en jämförelsetabell och din rekommendation med motivering. Ändra **inte** appens riktiga tema i samma PR. När Lukas väljer en riktning i konsolen mergas PR:en och implementer får ett bygguppdrag.
+- **Budget**: skriv alla filer för en riktning innan du börjar på nästa, och committa efter varje riktning, så att arbetet inte går förlorat om körningen når sin stegräkning.

@@ -5,6 +5,7 @@ import { stripMeta } from "../lib/github";
 import type { Item, PullInfo } from "../lib/types";
 import type { HqActions } from "../lib/useHq";
 import { Button, Card, Markdown, Meter, priority, timeAgo, TypePill } from "../components/ui";
+import { DesignPicker } from "../components/DesignPicker";
 
 type Tab = "pending" | "approved";
 
@@ -165,6 +166,9 @@ function Detail({ item, actions }: { item: Item; actions: HqActions }) {
       </header>
 
       <div className="flex-1 overflow-y-auto p-5">
+        {item.isPR && item.type === "design" && !done && (
+          <DesignPicker item={item} pull={pull} actions={actions} onDone={setDone} />
+        )}
         <Markdown>{stripMeta(item.body)}</Markdown>
       </div>
 

@@ -115,6 +115,7 @@ function AgentCard({
   const [repo, setRepo] = useState(repos[0] ?? "");
   const [focus, setFocus] = useState("");
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
 
   return (
     <Card className={`p-4 transition ${live ? "border-signal/40 shadow-[0_0_0_1px_rgb(124_242_196/0.15),0_0_30px_-10px_rgb(124_242_196/0.4)]" : ""}`}>
@@ -156,12 +157,22 @@ function AgentCard({
           className="mt-3 space-y-2 border-t border-ink-800 pt-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            await actions.dispatch(repo, def.id, focus);
-            setSent(true);
-            setTimeout(() => {
-              setSent(false);
-              setOpen(false);
-            }, 2000);
+            setError("");
+            try {
+              await actions.dispatch(repo, def.id, focus);
+              setSent(true);
+              setTimeout(() => {
+                setSent(false);
+                setOpen(false);
+              }, 2000);
+            } catch (err) {
+              const msg = (err as Error).message;
+              setError(
+                msg.startsWith("404")
+                  ? "Hittar inte agent-hq-manual.yml på default-branchen. Kör /hq:setup-project och merga."
+                  : msg,
+              );
+            }
           }}
         >
           {repos.length > 1 && (
@@ -180,6 +191,7 @@ function AgentCard({
           <Button variant="primary" type="submit" className="w-full justify-center" disabled={sent}>
             {sent ? "Startad ✓" : "Starta körning"}
           </Button>
+          {error && <p className="font-mono text-[11px] text-alert">{error}</p>}
         </form>
       )}
     </Card>

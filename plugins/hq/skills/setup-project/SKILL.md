@@ -26,5 +26,7 @@ Mallfilerna finns i plugin-katalogen: `${CLAUDE_PLUGIN_ROOT}/templates/project/`
    - Secret `LINEAR_API_KEY` och variabel `LINEAR_TEAM_ID` (för Linear-synk av godkända features)
    - Variabel `AGENT_HQ_MARKETPLACE` = `https://github.com/<ägare>/agent-hq.git`
    - Installera Claude GitHub-appen: kör `/install-github-app` i Claude Code
+   - **Settings → Actions → General → Workflow permissions**: välj *Read and write permissions* och kryssa i *Allow GitHub Actions to create and approve pull requests*. Annars kan agenterna inte skapa PR:er.
+   - Workflow-filerna måste ligga på **default-branchen** (`main` eller `master`) innan schemat och "Kör nu" fungerar
 8. **Committa** på en branch och föreslå en PR: `chore: install Agent HQ`.
 9. Avsluta med att tipsa om att köra workflowen **Agent HQ – kör agent** manuellt med `chief-of-staff` som första test.

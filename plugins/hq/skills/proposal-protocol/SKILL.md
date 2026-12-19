@@ -110,6 +110,7 @@ gh issue create --title "[bug-hunter] ..." --label agent-proposal --label type:b
 5. `git push -u origin HEAD`
 6. `gh pr create --title "[<agent>] ..." --label agent-proposal --label type:<typ> --label agent:<agent> --body-file /tmp/pr.md`. Texten följer samma mall och har metadata-blocket först.
 7. Om PR:en löser en issue: skriv `Closes #<nr>` i texten.
+8. **Om `gh pr create` misslyckas** (t.ex. "GitHub Actions is not permitted to create or approve pull requests"): branchen är redan pushad, så skapa i stället en **issue** med samma etiketter, titel och text. Lägg till en rad överst: `⚠️ PR kunde inte skapas automatiskt. Branch: \`<branch>\`. [Skapa PR](https://github.com/<repo>/compare/<branch>?expand=1)`, och `"branch":"<branch>"` i metadata. Då hamnar arbetet ändå i konsolen. Avsluta aldrig en körning med arbete som bara finns på en branch.
 
 ## 7. Rapporter
 

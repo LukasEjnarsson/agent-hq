@@ -40,13 +40,14 @@ jobs:
       command: ${{ steps.map.outputs.command }}
       model: ${{ steps.map.outputs.model }}
       browser: ${{ steps.map.outputs.browser }}
+      turns: ${{ steps.map.outputs.turns }}
     steps:
       - id: map
         env:
           AGENT: ${{ inputs.agent }}
           FOCUS: ${{ inputs.focus }}
         run: |
-          model=sonnet; browser=false
+          model=sonnet; browser=false; turns=50
           case "$AGENT" in
             chief-of-staff)     cmd="/hq:morning-brief --auto" ;;
             bug-hunter)         cmd="/dev-crew:hunt-bugs --auto --fix" ;;
@@ -55,10 +56,10 @@ jobs:
             code-analyst)       cmd="/dev-crew:analyze-code --auto" ;;
             ux-auditor)         cmd="/product-crew:ux-audit --auto"; browser=true ;;
             market-analyst)     cmd="/product-crew:market-analysis --auto" ;;
-            competitor-analyst) cmd="/product-crew:competitor-analysis --auto"; browser=true ;;
+            competitor-analyst) cmd="/product-crew:competitor-analysis --auto"; browser=true; turns=80 ;;
             strategist)         cmd="/product-crew:strategy --auto"; model=opus ;;
             feature-ideator)    cmd="/product-crew:ideate-features --auto" ;;
-            designer)           cmd="/product-crew:design-system --auto"; browser=true ;;
+            designer)           cmd="/product-crew:design-system --auto"; browser=true; turns=120 ;;
             *) echo "Okänd agent: $AGENT"; exit 1 ;;
           esac
           # Ta bort radbrytningar ur fokus-texten
@@ -68,6 +69,7 @@ jobs:
             echo "command=$cmd"
             echo "model=$model"
             echo "browser=$browser"
+            echo "turns=$turns"
           } >> "$GITHUB_OUTPUT"
 
   run:
@@ -79,4 +81,5 @@ jobs:
       command: ${{ needs.resolve.outputs.command }}
       model: ${{ needs.resolve.outputs.model }}
       use_browser: ${{ needs.resolve.outputs.browser == 'true' }}
-      max_turns: 50
+      max_turns: ${{ fromJSON(needs.resolve.outputs.turns) }}
+      timeout: 60
