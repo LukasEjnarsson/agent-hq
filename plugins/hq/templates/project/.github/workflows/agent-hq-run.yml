@@ -82,6 +82,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
+          # Agenter startar varandra (t.ex. kodgranskning när en agent öppnar en PR).
+          # Bara GitHubs egen Actions-bot är tillåten. Andra botar avvisas.
+          allowed_bots: "github-actions"
           plugin_marketplaces: ${{ vars.AGENT_HQ_MARKETPLACE }}
           plugins: |
             dev-crew@lukas-hq
