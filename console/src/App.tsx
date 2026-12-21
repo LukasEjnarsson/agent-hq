@@ -30,7 +30,7 @@ export default function App() {
 
   const titles: Record<View, string> = {
     now: "Vad agenterna gör just nu",
-    world: "Agentbyn",
+    world: "Världen",
     inbox: "Väntar på ditt beslut",
     reports: "Rapporter och läget",
     settings: "Inställningar",
