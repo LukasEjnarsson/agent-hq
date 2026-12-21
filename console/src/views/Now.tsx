@@ -3,22 +3,9 @@ import { useState } from "react";
 import { AGENTS, CREWS, agentName, type AgentDef } from "../lib/agents";
 import type { Activity, HqData } from "../lib/types";
 import type { HqActions } from "../lib/useHq";
+import { isLive, latestByAgent } from "../lib/activity";
+import { RunForm } from "../components/RunForm";
 import { Button, Card, SectionTitle, StatusDot, timeAgo } from "../components/ui";
-
-const STALE_MS = 90 * 60_000; // en "running" som inte uppdaterats på 90 min räknas som död
-
-function latestByAgent(activities: Activity[]) {
-  const map = new Map<string, Activity>();
-  for (const a of activities) {
-    const cur = map.get(a.agent);
-    if (!cur || a.updatedAt > cur.updatedAt) map.set(a.agent, a);
-  }
-  return map;
-}
-
-function isLive(a?: Activity) {
-  return !!a && a.state === "running" && Date.now() - new Date(a.updatedAt).getTime() < STALE_MS;
-}
 
 export function Now({
   data,
@@ -112,10 +99,6 @@ function AgentCard({
   const state = live ? "running" : activity ? (activity.state === "running" ? "unknown" : activity.state) : "idle";
   const current = activity?.lines.at(-1)?.text;
   const [open, setOpen] = useState(false);
-  const [repo, setRepo] = useState(repos[0] ?? "");
-  const [focus, setFocus] = useState("");
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState("");
 
   return (
     <Card className={`p-4 transition ${live ? "border-signal/40 shadow-[0_0_0_1px_rgb(124_242_196/0.15),0_0_30px_-10px_rgb(124_242_196/0.4)]" : ""}`}>
@@ -153,46 +136,9 @@ function AgentCard({
       </div>
 
       {open && (
-        <form
-          className="mt-3 space-y-2 border-t border-ink-800 pt-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setError("");
-            try {
-              await actions.dispatch(repo, def.id, focus);
-              setSent(true);
-              setTimeout(() => {
-                setSent(false);
-                setOpen(false);
-              }, 2000);
-            } catch (err) {
-              const msg = (err as Error).message;
-              setError(
-                msg.startsWith("404")
-                  ? "Hittar inte agent-hq-manual.yml på default-branchen. Kör /hq:setup-project och merga."
-                  : msg,
-              );
-            }
-          }}
-        >
-          {repos.length > 1 && (
-            <select value={repo} onChange={(e) => setRepo(e.target.value)} className="w-full rounded-md bg-ink-850 px-2 py-1.5 text-sm ring-1 ring-ink-700">
-              {repos.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          )}
-          <input
-            value={focus}
-            onChange={(e) => setFocus(e.target.value)}
-            placeholder="Fokus (valfritt), t.ex. checkout"
-            className="w-full rounded-md bg-ink-850 px-2 py-1.5 text-sm ring-1 ring-ink-700 placeholder:text-ink-500"
-          />
-          <Button variant="primary" type="submit" className="w-full justify-center" disabled={sent}>
-            {sent ? "Startad ✓" : "Starta körning"}
-          </Button>
-          {error && <p className="font-mono text-[11px] text-alert">{error}</p>}
-        </form>
+        <div className="mt-3 border-t border-ink-800 pt-3">
+          <RunForm agentId={def.id} repos={repos} actions={actions} onDone={() => setOpen(false)} />
+        </div>
       )}
     </Card>
   );

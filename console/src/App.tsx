@@ -1,4 +1,4 @@
-import { FileText, Inbox as InboxIcon, Radio, RefreshCw, Settings as SettingsIcon } from "lucide-react";
+import { FileText, Inbox as InboxIcon, Map as MapIcon, Radio, RefreshCw, Settings as SettingsIcon } from "lucide-react";
 import { useState } from "react";
 import { loadSettings, saveSettings, useHq } from "./lib/useHq";
 import type { Settings } from "./lib/types";
@@ -6,9 +6,10 @@ import { Now } from "./views/Now";
 import { Inbox } from "./views/Inbox";
 import { Reports } from "./views/Reports";
 import { SettingsView } from "./views/SettingsView";
+import { World } from "./views/World";
 import { timeAgo } from "./components/ui";
 
-type View = "now" | "inbox" | "reports" | "settings";
+type View = "world" | "now" | "inbox" | "reports" | "settings";
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
@@ -21,6 +22,7 @@ export default function App() {
 
   const nav: { id: View; label: string; icon: typeof Radio; badge?: number }[] = [
     { id: "now", label: "Just nu", icon: Radio },
+    { id: "world", label: "Världen", icon: MapIcon },
     { id: "inbox", label: "Inkorg", icon: InboxIcon, badge: pending },
     { id: "reports", label: "Rapporter", icon: FileText },
     { id: "settings", label: "Inställningar", icon: SettingsIcon },
@@ -28,6 +30,7 @@ export default function App() {
 
   const titles: Record<View, string> = {
     now: "Vad agenterna gör just nu",
+    world: "Agentbyn",
     inbox: "Väntar på ditt beslut",
     reports: "Rapporter och läget",
     settings: "Inställningar",
@@ -88,6 +91,15 @@ export default function App() {
         )}
 
         {view === "now" && <Now data={data} repos={demo ? ["lukas/gaming-store"] : settings.repos} actions={actions} pending={pending} />}
+        {view === "world" && (
+          <World
+            data={data}
+            repos={demo ? ["lukas/gaming-store"] : settings.repos}
+            actions={actions}
+            pending={pending}
+            onOpenInbox={() => setView("inbox")}
+          />
+        )}
         {view === "inbox" && <Inbox items={data.items} actions={actions} />}
         {view === "reports" && <Reports items={data.items} />}
         {view === "settings" && (

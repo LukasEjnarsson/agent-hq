@@ -214,6 +214,18 @@ För **förstagångsköpare av gamingdator** som är osäkra på vad de behöver
     },
     {
       repo: R,
+      agent: "designer",
+      runId: "9002",
+      state: "running",
+      updatedAt: ago(2),
+      lines: [
+        { time: hhmm(12), text: "Startar designer" },
+        { time: hhmm(8), text: "Läser konkurrentrapporten #33" },
+        { time: hhmm(2), text: "Skissar riktning 2/3: Pro Workshop" },
+      ],
+    },
+    {
+      repo: R,
       agent: "bug-hunter",
       runId: "9000",
       state: "success",
