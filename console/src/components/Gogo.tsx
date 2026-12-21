@@ -1,4 +1,7 @@
+import { useId } from "react";
 import type { Mode } from "../lib/activity";
+
+const INK = "#17110c";
 
 /**
  * Små samlarfigurer i Gogo's-stil. Varje agent har egen kroppsform, färg och pryl.
@@ -43,7 +46,7 @@ function shade(hex: string, amt: number) {
 }
 
 function Body({ shape, fill, stroke }: { shape: Shape; fill: string; stroke: string }) {
-  const p = { fill, stroke, strokeWidth: 1.6 };
+  const p = { fill, stroke, strokeWidth: 2.6, strokeLinejoin: "round" as const };
   switch (shape) {
     case "bean":
       return <ellipse cx={0} cy={-24} rx={16} ry={21} {...p} />;
@@ -95,8 +98,6 @@ function Face({ y, mode }: { y: number; mode: Mode }) {
       ) : (
         <>
           <path d={`M-4 ${y + 5} Q0 ${y + 9} 4 ${y + 5}`} stroke={ink} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-          <circle cx={-10} cy={y + 4} r={2.4} fill="#ff7aa2" opacity={0.45} />
-          <circle cx={10} cy={y + 4} r={2.4} fill="#ff7aa2" opacity={0.45} />
         </>
       )}
     </g>
@@ -235,14 +236,27 @@ export function Gogo({ id, mode, scale = 1 }: { id: string; mode: Mode; scale?: 
   const av = AVATARS[id] ?? { color: "#cccccc", shape: "bean" as Shape };
   const g = GEO[av.shape];
   const active = mode === "working";
+  const clip = `gogo-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   return (
     <g transform={`scale(${scale})`}>
-      <ellipse cx={0} cy={1} rx={17} ry={4.5} fill="#000" opacity={0.18} />
+      <ellipse cx={2} cy={2} rx={18} ry={5} fill="#000" opacity={0.35} />
       <g className={active ? "hq-bounce" : mode === "idle" ? "hq-breathe" : undefined}>
-        <ellipse cx={-7} cy={-2} rx={5.5} ry={3.2} fill={shade(av.color, -50)} />
-        <ellipse cx={7} cy={-2} rx={5.5} ry={3.2} fill={shade(av.color, -50)} />
-        <Body shape={av.shape} fill={av.color} stroke={shade(av.color, -70)} />
-        <ellipse cx={-7} cy={g.top + 12} rx={4} ry={6} fill="#fff" opacity={0.35} transform={`rotate(25 -7 ${g.top + 12})`} />
+        <defs>
+          <clipPath id={clip}>
+            <Body shape={av.shape} fill="#000" stroke="none" />
+          </clipPath>
+        </defs>
+        <ellipse cx={-7} cy={-2} rx={5.5} ry={3.2} fill={shade(av.color, -60)} stroke={INK} strokeWidth={2} />
+        <ellipse cx={7} cy={-2} rx={5.5} ry={3.2} fill={shade(av.color, -60)} stroke={INK} strokeWidth={2} />
+        <Body shape={av.shape} fill={av.color} stroke="none" />
+        {/* Skuggsida och plastglans */}
+        <g clipPath={`url(#${clip})`}>
+          <ellipse cx={20} cy={-18} rx={16} ry={34} fill={shade(av.color, -75)} opacity={0.55} />
+          <ellipse cx={-22} cy={-24} rx={8} ry={30} fill="#fff" opacity={0.12} />
+        </g>
+        <Body shape={av.shape} fill="none" stroke={INK} />
+        <ellipse cx={-7} cy={g.top + 12} rx={3.2} ry={7} fill="#fff" opacity={0.7} transform={`rotate(25 -7 ${g.top + 12})`} />
+        <circle cx={-2} cy={g.top + 5} r={1.5} fill="#fff" opacity={0.85} />
         <Face y={g.face} mode={mode} />
         <Accessory id={id} top={g.top} face={g.face} active={active} />
       </g>
