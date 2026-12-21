@@ -36,13 +36,25 @@ jobs:
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
+      - name: Git-identitet
+        run: |
+          git config user.name "agent-hq[bot]"
+          git config user.email "agent-hq@users.noreply.github.com"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Setup .NET (om projektet har C#)
+        if: hashFiles('**/*.csproj') != ''
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -51,6 +63,8 @@ jobs:
           plugins: |
             dev-crew@lukas-hq
             hq@lukas-hq
+          github_token: ${{ secrets.AGENT_HQ_TOKEN || github.token }}
           claude_args: |
             --model sonnet
             --max-turns 60
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Skill,Task,TodoWrite,Bash(gh:*),Bash(git:*),Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(dotnet:*),Bash(jq:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(grep:*),Bash(rm package-lock.json),Bash(rm -rf node_modules)"
