@@ -125,3 +125,12 @@ Titel: `[<agent>] Rapport <ÅÅÅÅ-MM-DD>: <huvudslutsats>`. Börja med en samm
 ## 8. Avslut
 
 Avsluta körningen med en kort sammanfattning i din sista text: vad du skapade (med nummer) och vad du hoppade över och varför.
+
+## 9. Relaterade repon (t.ex. frontend ↔ backend)
+
+Har projektet andra repon under `related_repos` i `.claude/agent-hq.yaml` klonas de bredvid arbetsmappen vid schemalagda körningar (sökvägarna står i uppdraget). De är **bara för läsning**:
+- Läs dem för att förstå helheten: API-kontrakt, DTO:er, routes, vilka endpoints som finns och hur de anropas.
+- Ändra, committa eller pusha **aldrig** i ett relaterat repo.
+- Behövs en ändring där (t.ex. en ny endpoint för en frontend-feature): skapa en issue i det repot enligt avsnitt 5, med `gh issue create -R <ägare>/<repo> …` och samma etiketter, och länka till den från ditt förslag. Agenterna i det repot tar den därifrån.
+- Kodgranskning och bugg-jakt: kontrollera gärna att anrop och kontrakt stämmer mellan repona, t.ex. att frontend skickar de fält som backendens DTO kräver.
+

@@ -54,6 +54,9 @@ commands:            # används av agenter för att bygga och testa
   test: ""
   lint: ""
 
+related_repos:       # andra repon i samma projekt som agenterna får LÄSA, t.ex. backend
+  - ""               # "ägare/repo" – kräver secreten AGENT_HQ_TOKEN med läsåtkomst
+
 competitors:
   - name: ""
     url: ""

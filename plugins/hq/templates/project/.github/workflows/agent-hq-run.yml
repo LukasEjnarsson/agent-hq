@@ -73,7 +73,44 @@ jobs:
         if: hashFiles('**/*.csproj') != ''
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "9.0.x"
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Säkerställ etiketter
+        run: |
+          if ! gh label list --limit 200 --json name -q '.[].name' | grep -qx "agent-proposal"; then
+            bash .github/agent-hq/setup-labels.sh "$GITHUB_REPOSITORY"
+          fi
+
+      # Andra repon som hör till projektet (t.ex. backend för en frontend), listade under
+      # related_repos i .claude/agent-hq.yaml. Klonas UTANFÖR arbetsmappen och är bara för läsning.
+      # Kräver secreten AGENT_HQ_TOKEN med läsåtkomst till de repona.
+      - name: Hämta relaterade repon (läsåtkomst)
+        id: related
+        env:
+          TOKEN: ${{ secrets.AGENT_HQ_TOKEN }}
+        run: |
+          [ -f .claude/agent-hq.yaml ] || exit 0
+          # Läser listan under related_repos: (en "- ägare/repo" per rad)
+          repos=$(awk '/^related_repos:/{f=1;next} f&&/^[^ #-]/{f=0} f&&/^[ ]*- /{sub(/#.*/,"");gsub(/^[ ]*- *|["'"'"' ]/,"");if($0!="")print}' .claude/agent-hq.yaml)
+          [ -z "$repos" ] && exit 0
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::related_repos finns i profilen men AGENT_HQ_TOKEN saknas – hoppar över."
+            exit 0
+          fi
+          args=""; list=""
+          for r in $repos; do
+            dir="$RUNNER_TEMP/related/${r##*/}"
+            if git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${r}.git" "$dir"; then
+              git -C "$dir" remote set-url origin "https://github.com/${r}.git"   # inga inloggningsuppgifter kvar
+              args="$args --add-dir $dir"; list="$list ${r} → ${dir};"
+            else
+              echo "::warning::Kunde inte klona $r"
+            fi
+          done
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
 
       - name: Kör agent
         uses: anthropics/claude-code-action@v1
@@ -94,6 +131,8 @@ jobs:
             Du är agenten "${{ inputs.agent }}" i Agent HQ och kör schemalagt utan att någon människa är närvarande.
             Repo: ${{ github.repository }} · Körning: ${{ github.run_id }}
 
+            Relaterade repon (endast läsning, se hq:proposal-protocol avsnitt 9): ${{ steps.related.outputs.list || 'inga' }}
+
             Läs först skillen hq:proposal-protocol och .claude/agent-hq.yaml. Kör sedan:
 
             ${{ inputs.command }}
@@ -104,6 +143,7 @@ jobs:
             --max-turns ${{ inputs.max_turns }}
             --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Skill,Task,TodoWrite,Bash(gh:*),Bash(git:*),Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(dotnet:*),Bash(jq:*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(wc:*),Bash(sort:*),Bash(head:*),Bash(tail:*),Bash(xargs:*),Bash(bash .github/agent-hq/status.sh:*),mcp__playwright"
             ${{ inputs.use_browser && '--mcp-config .github/agent-hq/mcp.json' || '' }}
+            ${{ steps.related.outputs.args }}
 
       - name: Status – klar
         if: always()
