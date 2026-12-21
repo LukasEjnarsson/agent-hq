@@ -113,3 +113,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [class^="hq-"], [class*=" hq-"] { animation: none !important; }
 }
+
+/* Noir-figurer */
+.noir-sway { animation: noir-sway 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes noir-sway { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) translateY(-2px) } }
+.noir-eyes { animation: noir-eyes 1.6s ease-in-out infinite; }
+@keyframes noir-eyes { 0%, 100% { opacity: 1 } 50% { opacity: 0.55 } }

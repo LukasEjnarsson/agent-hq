@@ -4,7 +4,7 @@ import { AGENTS, agentName } from "../lib/agents";
 import { agentMode, latestByAgent, type Mode } from "../lib/activity";
 import type { Activity, HqData } from "../lib/types";
 import type { HqActions } from "../lib/useHq";
-import { Gogo } from "../components/Gogo";
+import { NoirFigure } from "../components/NoirFigure";
 import { RunForm } from "../components/RunForm";
 import { Card, SectionTitle, timeAgo } from "../components/ui";
 import {
@@ -100,7 +100,7 @@ export function World({
   const seat = new Map<string, [number, number]>();
   idle.forEach((a, i) => {
     const angle = (i / Math.max(idle.length, 1)) * Math.PI * 2 + Math.PI / 2 + 0.3;
-    seat.set(a.id, [FIRE.x + Math.cos(angle) * 178, FIRE.y + Math.sin(angle) * 62]);
+    seat.set(a.id, [FIRE.x + Math.cos(angle) * 205, FIRE.y + Math.sin(angle) * 70]);
   });
 
   const figures = AGENTS.map((a) => {
@@ -120,12 +120,12 @@ export function World({
           className="block h-auto w-full select-none"
           role="img"
           aria-label={`Agentbyn: ${working.length} agenter jobbar, ${idle.length} vilar vid lägerelden`}
-          style={{ fontFamily: "var(--font-sans)", background: "#33405a" }}
+          style={{ fontFamily: "var(--font-sans)", background: "#1f3a40" }}
         >
           <SceneDefs />
 
-          {/* Statisk miljö med handritad, ojämn linje */}
-          <g filter="url(#v-rough)">
+          {/* Statisk miljö */}
+          <g>
             <Backdrop />
             <Paths
               d={[
@@ -158,15 +158,13 @@ export function World({
           <Studio x={958} y={466} lit={lit(STUDIO_TEAM)} />
           <Mailbox x={722} y={234} count={pending} onClick={onOpenInbox} />
 
-          {/* Skymningston över allt – mörkare än en bilderbok */}
-          <rect width={W} height={H} fill="#141a2b" opacity={0.16} pointerEvents="none" />
 
           {/* Natt */}
           {night && (
             <g pointerEvents="none">
-              <rect width={W} height={H} fill="#070b16" opacity={0.5} />
+              <rect width={W} height={H} fill="#000" opacity={0.42} />
               {STARS.map(([x, y, r], i) => (
-                <circle key={i} cx={x} cy={y * 0.45} r={r * 0.7} fill="#fff" className="hq-twinkle" style={{ animationDelay: `${(i % 7) * 0.4}s` }} />
+                <circle key={i} cx={x} cy={y * 0.45} r={r * 0.7} fill="#cdc3a5" className="hq-twinkle" style={{ animationDelay: `${(i % 7) * 0.4}s` }} />
               ))}
               <circle cx={FIRE.x} cy={FIRE.y - 10} r={230} fill="url(#v-fireglow)" />
             </g>
@@ -185,10 +183,10 @@ export function World({
               role="button"
               aria-label={`${agentName(f.id)}: ${modeLabel(f.mode)}`}
             >
-              {selected === f.id && <ellipse cx={0} cy={1} rx={24} ry={7} fill="none" stroke="#fff" strokeWidth={2.5} strokeDasharray="5 4" className="hq-spin" />}
-              <Gogo id={f.id} mode={f.mode} scale={1.15} />
+              {selected === f.id && <ellipse cx={0} cy={1} rx={30} ry={8} fill="none" stroke="#cdc3a5" strokeWidth={2.5} strokeDasharray="5 4" className="hq-spin" />}
+              <NoirFigure id={f.id} mode={f.mode} scale={1.32} />
               {f.mode === "idle" && (
-                <text x={10} y={-58} fontSize={14} fontWeight={700} fill="#ffffffcc" className="hq-zzz">
+                <text x={16} y={-96} fontSize={14} fontWeight={700} fill="#9d957e" className="hq-zzz">
                   z
                 </text>
               )}
@@ -204,7 +202,7 @@ export function World({
               <Bubble
                 key={`b-${f.id}`}
                 x={f.x}
-                y={f.y - 74}
+                y={f.y - 118}
                 text={f.mode === "failed" ? "Aj! Något gick fel…" : (f.activity?.lines.at(-1)?.text ?? "Startar…")}
                 tone={f.mode === "failed" ? "bad" : "normal"}
               />
@@ -287,8 +285,8 @@ function Stat({ value, label, accent }: { value: number; label: string; accent?:
 
 function Mini({ id, mode, size = 44 }: { id: string; mode: Mode; size?: number }) {
   return (
-    <svg viewBox="-30 -66 60 72" width={size} height={size * 1.2} className="shrink-0" aria-hidden>
-      <Gogo id={id} mode={mode} />
+    <svg viewBox="-38 -92 76 98" width={size} height={size * 1.2} className="shrink-0" aria-hidden>
+      <NoirFigure id={id} mode={mode} />
     </svg>
   );
 }
@@ -313,7 +311,7 @@ function AgentPanel({
   return (
     <Card className="p-4">
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-[#33405a] px-1 pt-1 ring-1 ring-ink-700">
+        <div className="rounded-xl bg-[#1f3a40] px-1 pt-1 ring-1 ring-ink-700">
           <Mini id={id} mode={mode} size={64} />
         </div>
         <div className="min-w-0 flex-1">
@@ -366,10 +364,10 @@ function AgentPanel({
 
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <g transform="translate(14 -66)">
+    <g transform="translate(20 -104)">
      <g className="hq-pop">
-      <circle r={10} fill="#34c38f" stroke="#fff" strokeWidth={2.5} />
-      <text textAnchor="middle" y={4.5} fontSize={13} fontWeight={800} fill="#fff">
+      <circle r={10} fill="#cdc3a5" stroke="#0a0a0a" strokeWidth={2.5} />
+      <text textAnchor="middle" y={4.5} fontSize={13} fontWeight={800} fill="#0a0a0a">
         {children}
       </text>
      </g>
@@ -379,9 +377,9 @@ function Badge({ children }: { children: ReactNode }) {
 
 function Smoke() {
   return (
-    <g fill="#6b7280" opacity={0.7}>
-      <circle cx={-6} cy={-56} r={6} className="hq-smoke" />
-      <circle cx={4} cy={-60} r={5} className="hq-smoke" style={{ animationDelay: "0.7s" }} />
+    <g fill="#9d957e" opacity={0.8}>
+      <circle cx={-6} cy={-96} r={6} className="hq-smoke" />
+      <circle cx={4} cy={-100} r={5} className="hq-smoke" style={{ animationDelay: "0.7s" }} />
     </g>
   );
 }
@@ -391,8 +389,8 @@ function Bubble({ x, y, text, tone }: { x: number; y: number; text: string; tone
   const line = `› ${t}`;
   const w = Math.min(310, line.length * 7.1 + 22);
   const bx = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x));
-  const bg = tone === "bad" ? "#2a1214" : "#10141d";
-  const fg = tone === "bad" ? "#ff8a8a" : "#7cf2c4";
+  const bg = "#0a0a0a";
+  const fg = tone === "bad" ? "#ff8a8a" : "#cdc3a5";
   return (
     <g transform={`translate(${bx} ${y})`} pointerEvents="none">
       <g className="hq-pop">
@@ -400,7 +398,7 @@ function Bubble({ x, y, text, tone }: { x: number; y: number; text: string; tone
         <rect x={-w / 2} y={-14} width={w} height={27} rx={4} fill={bg} stroke={INK} strokeWidth={2.6} />
         <rect x={-w / 2 + 6} y={12.5} width={14} height={2} fill={bg} />
         <text textAnchor="middle" y={4.5} fontSize={12} fontWeight={600} fill={fg} style={{ fontFamily: "var(--font-mono)" }}>
-          {line}
+          <tspan fill="#d32f2f">›</tspan> {t}
         </text>
       </g>
     </g>
